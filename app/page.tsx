@@ -3,6 +3,7 @@ import ListenerCount from "@/components/ListenerCount";
 import SocialLinks from "@/components/SocialLinks";
 import Player from "@/components/Player";
 import TimeOfDayBackground from "@/components/TimeOfDayBackground";
+import WinterAtmosphere from "@/components/WinterAtmosphere";
 import MehfilGate from "@/components/MehfilGate";
 
 export default function Home() {
@@ -10,6 +11,9 @@ export default function Home() {
     <main className="relative flex min-h-dvh flex-1 flex-col items-center justify-between overflow-hidden">
       {/* 1. Fixed scene — swaps by local time of day, landscape/portrait per orientation */}
       <TimeOfDayBackground />
+
+      {/* 1b. Winter fog + bonfire — only renders Nov–Feb, strength follows the hour */}
+      <WinterAtmosphere />
 
       {/* 2. Fixed grain */}
       <div className="grain-overlay pointer-events-none fixed inset-0 -z-10" />
