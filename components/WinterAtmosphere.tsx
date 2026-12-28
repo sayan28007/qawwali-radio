@@ -38,18 +38,6 @@ const FOG: Record<Period, { opacity: number; rgb: string }> = {
   midnight: { opacity: 0.8, rgb: "120,140,185" },
 };
 
-// Bonfire strength: 0 = unlit/hidden, 1 = full.
-const FIRE: Record<Period, number> = {
-  sunrise: 1,
-  morning: 0.3,
-  noon: 0,
-  afternoon: 0,
-  evening: 0.6,
-  sunset: 0.85,
-  night: 1,
-  midnight: 1,
-};
-
 // Months (0 = Jan) that count as winter: Nov, Dec, Jan, Feb.
 const WINTER_MONTHS = [10, 11, 0, 1];
 // -------------------------------------------------------------------------
@@ -83,19 +71,6 @@ function resolve(): State {
   };
 }
 
-const EMBERS: { left: string; dx: string; dl: string; ed: string }[] = [
-  { left: "44%", dx: "-16px", dl: "0s", ed: "3.2s" },
-  { left: "52%", dx: "12px", dl: "0.9s", ed: "2.8s" },
-  { left: "48%", dx: "-6px", dl: "1.7s", ed: "3.6s" },
-  { left: "56%", dx: "20px", dl: "2.3s", ed: "3s" },
-  { left: "40%", dx: "-22px", dl: "0.4s", ed: "3.4s" },
-  { left: "50%", dx: "4px", dl: "2.9s", ed: "2.6s" },
-];
-
-function flameStyle(duration: string, delay = "0s"): CSSProperties {
-  return { ["--d" as string]: duration, animationDelay: delay };
-}
-
 export default function WinterAtmosphere() {
   const [state, setState] = useState<State | null>(null);
   const [shown, setShown] = useState(false);
@@ -103,7 +78,7 @@ export default function WinterAtmosphere() {
   useEffect(() => {
     const update = () => setState(resolve());
     update();
-    // Let the first frame paint at opacity 0 so the layers fade in.
+    // Let the first frame paint at opacity 0 so the fog fades in.
     const fade = setTimeout(() => setShown(true), 60);
     const id = setInterval(update, 60_000);
     return () => {
@@ -115,114 +90,21 @@ export default function WinterAtmosphere() {
   if (!state || !state.active) return null;
 
   const fog = FOG[state.period];
-  const fire = FIRE[state.period];
 
   return (
-    <>
-      <div
-        className="winter-fog"
-        aria-hidden
-        style={
-          {
-            ["--fog-rgb" as string]: fog.rgb,
-            opacity: shown ? fog.opacity : 0,
-          } as CSSProperties
-        }
-      >
-        <div className="fog-veil" />
-        <div className="fog-band fog-mid" />
-        <div className="fog-band fog-ground" />
-      </div>
-
-      <div
-        className="winter-bonfire"
-        aria-hidden
-        style={{ opacity: shown ? fire : 0 }}
-      >
-        <div className="bonfire-glow" />
-
-        {EMBERS.map((e, i) => (
-          <span
-            key={i}
-            className="ember"
-            style={
-              {
-                left: e.left,
-                ["--dx" as string]: e.dx,
-                ["--dl" as string]: e.dl,
-                ["--ed" as string]: e.ed,
-              } as CSSProperties
-            }
-          />
-        ))}
-
-        <svg viewBox="0 0 100 128" className="bonfire-art">
-          <defs>
-            <linearGradient id="wf-outer" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor="#ff3b00" />
-              <stop offset="0.6" stopColor="#ff7a12" />
-              <stop offset="1" stopColor="#ffb02e" />
-            </linearGradient>
-            <linearGradient id="wf-mid" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor="#ff9a1a" />
-              <stop offset="1" stopColor="#ffd049" />
-            </linearGradient>
-            <linearGradient id="wf-inner" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor="#ffd966" />
-              <stop offset="1" stopColor="#fff4c2" />
-            </linearGradient>
-          </defs>
-
-          {/* glowing coals under the flames */}
-          <ellipse cx="50" cy="113" rx="26" ry="5" fill="#ff7a1a" opacity="0.85" />
-
-          {/* side tongues */}
-          <g className="flame" style={flameStyle("1.1s", "-0.3s")}>
-            <path
-              d="M26 112 C16 96 20 78 30 66 C32 78 38 82 40 90 C42 98 36 106 26 112Z"
-              fill="url(#wf-outer)"
-              opacity="0.9"
-            />
-          </g>
-          <g className="flame" style={flameStyle("1.3s", "-0.7s")}>
-            <path
-              d="M74 112 C84 96 80 78 70 66 C68 78 62 82 60 90 C58 98 64 106 74 112Z"
-              fill="url(#wf-outer)"
-              opacity="0.9"
-            />
-          </g>
-
-          {/* main body */}
-          <g className="flame" style={flameStyle("1.5s")}>
-            <path
-              d="M50 6 C58 26 80 42 80 72 C80 96 68 112 50 112 C32 112 20 96 20 72 C20 54 30 46 35 32 C39 42 43 44 45 41 C45 28 47 16 50 6Z"
-              fill="url(#wf-outer)"
-            />
-          </g>
-          <g className="flame" style={flameStyle("1.2s", "-0.4s")}>
-            <path
-              d="M50 34 C56 50 68 58 68 78 C68 95 60 106 50 106 C40 106 32 95 32 78 C32 64 40 58 43 48 C46 54 48 54 49 51 C49 44 49 38 50 34Z"
-              fill="url(#wf-mid)"
-            />
-          </g>
-          <g className="flame" style={flameStyle("0.9s", "-0.2s")}>
-            <path
-              d="M50 62 C54 72 61 77 61 88 C61 98 56 105 50 105 C44 105 39 98 39 88 C39 79 44 75 46 69 C48 73 49 73 50 62Z"
-              fill="url(#wf-inner)"
-            />
-          </g>
-
-          {/* crossed logs */}
-          <g transform="rotate(-12 50 114)">
-            <rect x="8" y="108" width="84" height="13" rx="6.5" fill="#3a2212" />
-            <ellipse cx="10" cy="114.5" rx="4" ry="6" fill="#6b4222" />
-          </g>
-          <g transform="rotate(12 50 114)">
-            <rect x="8" y="108" width="84" height="13" rx="6.5" fill="#2e1b0e" />
-            <ellipse cx="90" cy="114.5" rx="4" ry="6" fill="#5a3719" />
-          </g>
-        </svg>
-      </div>
-    </>
+    <div
+      className="winter-fog"
+      aria-hidden
+      style={
+        {
+          ["--fog-rgb" as string]: fog.rgb,
+          opacity: shown ? fog.opacity : 0,
+        } as CSSProperties
+      }
+    >
+      <div className="fog-veil" />
+      <div className="fog-band fog-mid" />
+      <div className="fog-band fog-ground" />
+    </div>
   );
 }

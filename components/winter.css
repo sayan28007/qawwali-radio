@@ -1,4 +1,4 @@
-/* Winter atmosphere: drifting ground fog + a bonfire.
+/* Winter atmosphere: drifting ground fog.
    Fog colour comes from --fog-rgb (set per time of day in WinterAtmosphere.tsx).
    Each fog tile is built so its blobs fade out before the tile edge, which is
    what lets the 200%-wide band loop with no visible seam. */
@@ -62,92 +62,4 @@
 @keyframes fog-breathe {
   from { opacity: 0.7; }
   to { opacity: 1; }
-}
-
-/* ---------- bonfire ---------- */
-
-.winter-bonfire {
-  position: fixed;
-  z-index: -12;
-  left: max(0.75rem, env(safe-area-inset-left));
-  /* phones: sit above the stacked player card */
-  bottom: 46vh;
-  width: clamp(56px, 14vw, 84px);
-  pointer-events: none;
-  transition: opacity 3s ease-in-out;
-}
-
-/* wide screens: on the lake bank to the right of the stage */
-@media (min-width: 640px) {
-  .winter-bonfire {
-    left: 80vw;
-    bottom: 30vh;
-    width: clamp(84px, 7vw, 120px);
-  }
-}
-
-.bonfire-glow {
-  position: absolute;
-  left: 50%;
-  top: 62%;
-  width: 520%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 140, 40, 0.42),
-    rgba(255, 90, 10, 0.14) 55%,
-    transparent
-  );
-  mix-blend-mode: screen;
-  animation: glow-flicker 2.7s ease-in-out infinite;
-}
-
-.bonfire-art {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: flame-flicker var(--d, 1.4s) ease-in-out infinite alternate;
-}
-
-@keyframes flame-flicker {
-  0%   { transform: scale(1, 1) skewX(0deg); }
-  25%  { transform: scale(0.96, 1.08) skewX(-2deg); }
-  50%  { transform: scale(1.04, 0.94) skewX(1.5deg); }
-  75%  { transform: scale(0.98, 1.05) skewX(-1deg); }
-  100% { transform: scale(1.02, 0.97) skewX(2deg); }
-}
-
-@keyframes glow-flicker {
-  0%, 100% { opacity: 0.85; }
-  30% { opacity: 1; }
-  55% { opacity: 0.7; }
-  80% { opacity: 0.95; }
-}
-
-.ember {
-  position: absolute;
-  bottom: 62%;
-  left: 50%;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #ffb457;
-  box-shadow: 0 0 4px 1px rgba(255, 150, 50, 0.7);
-  opacity: 0;
-  animation: ember-rise var(--ed, 3s) ease-out infinite;
-  animation-delay: var(--dl, 0s);
-}
-
-@keyframes ember-rise {
-  0%   { transform: translate(0, 0) scale(1); opacity: 0; }
-  12%  { opacity: 0.9; }
-  100% { transform: translate(var(--dx, 10px), -110px) scale(0.3); opacity: 0; }
 }
